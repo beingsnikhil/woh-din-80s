@@ -10,9 +10,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: woh_din_80s
+
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
+
+      - name: Unzip project
+        working-directory: .
+        run: unzip -q -o WOH_DIN_80s_v1_2_Logo_AppIcon_Splash.zip
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -26,19 +34,16 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Check project
+      - name: Generate Android project
         run: |
-          flutter --version
-          ls -la
+          flutter create --platforms=android --org com.beingsnikhil .
+          sed -i 's/android:label="[^"]*"/android:label="WOH DIN 80s"/' android/app/src/main/AndroidManifest.xml
 
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Generate Android project if missing
-        run: |
-          if [ ! -f android/gradlew ]; then
-            flutter create --platforms=android .
-          fi
+      - name: Generate app icon
+        run: dart run flutter_launcher_icons
 
       - name: Build APK
         run: flutter build apk --release
@@ -47,4 +52,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: WOH-DIN-80s-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: woh_din_80s/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
